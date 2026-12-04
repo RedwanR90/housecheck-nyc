@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HouseCheck NYC — property background check</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1c1b19;--muted:#6b675f;--line:#e6e1d6;--brand:#1f6f5c;--brand2:#e8f3ef;--warn:#b4541a;--warn2:#fbefe6;--bad:#b42318;--bad2:#fdecea;--ok:#1f7a3f;--ok2:#e9f6ee}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo span{color:var(--brand)}
+.seg{display:inline-flex;background:#ebe7dd;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font:600 13px inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hero h1{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}.hero p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.search{position:relative}
+.search input{width:100%;font:inherit;font-size:17px;padding:14px 14px;border:2px solid var(--line);border-radius:12px;outline:none;background:#fff}
+.search input:focus{border-color:var(--brand)}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002;z-index:5;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px 14px;font:inherit;font-size:15px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sugg button:hover,.sugg button.act{background:var(--brand2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:600 14px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hint{font-size:13px;color:var(--muted)}
+.banner{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--warn2);color:var(--warn);font-size:14px}
+.prop{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.prop h2{margin:0;font-size:20px}.prop .sub{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{background:#f1eee6;border-radius:999px;padding:4px 10px;font-size:13px}
+.progress{margin-top:14px}.bar{height:10px;background:#eee9de;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a8c74,#1f6f5c);transition:width .5s}
+.checklist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.checklist li{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 10px;border-radius:10px;background:#faf8f3}
+.ic{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;background:#e6e1d6;color:#777}
+.ic.ok{background:var(--ok2);color:var(--ok)}.ic.flag{background:var(--bad2);color:var(--bad)}.ic.ask{background:var(--warn2);color:var(--warn)}.ic.load{background:var(--brand2);color:var(--brand);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 2px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cov{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.status{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f1eee6;color:var(--muted);white-space:nowrap}
+.status.ok{background:var(--ok2);color:var(--ok)}.status.flag{background:var(--bad2);color:var(--bad)}.status.ask{background:var(--warn2);color:var(--warn)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.kv div{background:#faf8f3;border-radius:10px;padding:8px 10px}.kv b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.list li{padding:9px 10px;border-radius:10px;background:#faf8f3;font-size:14px}
+.list li small{display:block;color:var(--muted)}
+.tl li{border-left:3px solid var(--brand);border-radius:4px 10px 10px 4px}
+.tl li.lien{border-left-color:var(--bad)}.tl li.sat{border-left-color:var(--ok)}
+.big{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stats div{background:#faf8f3;border-radius:10px;padding:8px 10px;text-align:center}.stats small{display:block;color:var(--muted);font-size:12px}
+.muted{color:var(--muted);font-size:14px}.err{color:var(--bad);font-size:14px}
+.neigh{margin-top:14px;text-align:center;padding:18px;border:2px dashed var(--line);border-radius:18px;background:#fffdf8}
+.ask{margin-top:14px;background:var(--brand2);border-radius:18px;padding:16px}.ask h3{margin:0 0 6px}.ask ol{margin:0;padding-left:20px}
+footer{margin:22px 0 30px;font-size:12px;color:var(--muted)}
+.hide{display:none}
+@media (max-width:520px){.kv{grid-template-columns:1fr 1fr}.hero h1{font-size:19px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">House<span>Check</span> NYC</div>
+    <div class="seg" role="tablist" aria-label="Report type">
+      <button id="m-quick" class="on" data-mode="quick">Quick check</button>
+      <button id="m-full" data-mode="full">Full report</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Know the house before you bid.</h1>
+    <p id="modeDesc">Quick check: the house and its paper trail — owner type, building facts, deeds, mortgages and liens.</p>
+    <div class="search">
+      <input id="q" autocomplete="off" placeholder="Type an NYC address, e.g. 87-34 108th St" aria-label="Address">
+      <div id="sugg" class="sugg hide"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="example">Try an example</button>
+      <label class="hint"><input type="checkbox" id="details"> Show names &amp; amounts</label>
+    </div>
+    <div id="banner" class="banner hide"></div>
+  </section>
+
+  <div id="report" class="hide">
+    <section class="prop">
+      <h2 id="pAddr"></h2>
+      <div class="sub" id="pSub"></div>
+      <div class="chips" id="pChips"></div>
+      <div class="progress">
+        <div class="row" style="justify-content:space-between;margin:0 0 6px"><b style="font-size:14px">Where you are</b><span class="hint" id="progText"></span></div>
+        <div class="bar"><i id="progBar"></i></div>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="s-overview"></section>
+    <section class="card" id="s-deeds"></section>
+    <div id="fullOnly">
+      <section class="card" id="s-hpd"></section>
+      <section class="card" id="s-dob"></section>
+      <div class="neigh" id="neighGate">
+        <b>Neighborhood</b>
+        <p class="muted" style="margin:4px 0 10px">Crime within ~250 m, fire calls in this ZIP, and recent sales nearby. These city feeds are slow (5–15 s), so they load on tap.</p>
+        <button class="btn primary" id="loadNeigh">Load neighborhood</button>
+      </div>
+      <section class="card hide" id="s-crime"></section>
+      <section class="card hide" id="s-fire"></section>
+      <section class="card hide" id="s-sales"></section>
+    </div>
+    <section class="ask" id="nextSteps"></section>
+  </div>
+
+  <footer>Public records from NYC Planning GeoSearch and NYC Open Data (PLUTO, ACRIS, HPD, DOB, NYPD, FDNY, Dept. of Finance rolling sales), fetched live from your browser. Records can be incomplete or out of date. This is not legal, title, lending or financial advice — confirm anything important with your attorney and a title search.</footer>
+</div>
+
+<script>
+const SODA = 'https://data.cityofnewyork.us/resource/';
+const GEO = 'https://geosearch.planninglabs.nyc/v2/autocomplete?text=';
+const SNAPSHOT = {"captured":"2026-12-04","prop":{"lat":40.6945211,"lon":-73.8394539,"zip":"11418"},"data":{"overview":{"row":{"address":"87-34 108 STREET","zonedist1":"R3-1","bldgclass":"A1","ownername":"(name withheld in saved example)","lotarea":"3579","bldgarea":"1275","numfloors":"2.5","unitsres":"1","assesstot":"48420","yearbuilt":"1920","zipcode":"11418","policeprct":"102","latitude":"40.6945211","longitude":"-73.8394539","version":"26v3"}},"hpd":{"rows":[]},"dob":{"rows":[]},"deeds":{"docs":[{"doc_type":"SAT","recorded_datetime":"2020-10-23T00:00:00.000","document_amt":"0"},{"doc_type":"AGMT","recorded_datetime":"2020-10-13T00:00:00.000","document_amt":"264400"},{"doc_type":"MTGE","recorded_datetime":"2020-10-13T00:00:00.000","document_amt":"8110.72"},{"doc_type":"ASST","recorded_datetime":"2020-10-13T00:00:00.000","document_amt":"0"},{"doc_type":"DEED","recorded_datetime":"2020-10-05T00:00:00.000","document_amt":"0"},{"doc_type":"SAT","recorded_datetime":"2010-02-04T00:00:00.000","document_amt":"0"},{"doc_type":"MTGE","recorded_datetime":"2010-01-14T00:00:00.000","document_amt":"324000"},{"doc_type":"AGMT","recorded_datetime":"2008-03-27T00:00:00.000","document_amt":"177940"},{"doc_type":"MTGE","recorded_datetime":"2008-03-27T00:00:00.000","document_amt":"2555.06"},{"doc_type":"AGMT","recorded_datetime":"2006-02-13T00:00:00.000","document_amt":"182157"},{"doc_type":"MTGE","recorded_datetime":"2006-02-13T00:00:00.000","document_amt":"2442.9"},{"doc_type":"SAT","recorded_datetime":"2002-05-13T00:00:00.000","document_amt":"0"},{"doc_type":"MTGE","recorded_datetime":"2002-02-20T00:00:00.000","document_amt":"188000"},{"doc_type":"DEED","recorded_datetime":"2002-02-20T00:00:00.000","document_amt":"0"},{"doc_type":"MTGE","recorded_datetime":"1990-06-28T00:00:00.000","document_amt":"50947.09"},{"doc_type":"RTXL","recorded_datetime":"1987-10-05T00:00:00.000","document_amt":"0"},{"doc_type":"DEED","recorded_datetime":"1987-02-06T00:00:00.000","document_amt":"0"},{"doc_type":"DEED","recorded_datetime":"1979-03-28T00:00:00.000","document_amt":"0"}]},"crime":{"rows":[{"law_cat_cd":"MISDEMEANOR","ofns_desc":"ASSAULT 3 & RELATED OFFENSES","n":"23"},{"law_cat_cd":"VIOLATION","ofns_desc":"HARRASSMENT 2","n":"17"},{"law_cat_cd":"MISDEMEANOR","ofns_desc":"PETIT LARCENY","n":"15"},{"law_cat_cd":"FELONY","ofns_desc":"FELONY ASSAULT","n":"5"},{"law_cat_cd":"FELONY","ofns_desc":"MISCELLANEOUS PENAL LAW","n":"3"},{"law_cat_cd":"FELONY","ofns_desc":"CRIMINAL MISCHIEF & RELATED OF","n":"2"},{"law_cat_cd":"MISDEMEANOR","ofns_desc":"CRIMINAL MISCHIEF & RELATED OF","n":"2"},{"law_cat_cd":"FELONY","ofns_desc":"GRAND LARCENY","n":"2"},{"law_cat_cd":"FELONY","ofns_desc":"ROBBERY","n":"2"},{"law_cat_cd":"MISDEMEANOR","ofns_desc":"INTOXICATED & IMPAIRED DRIVING","n":"2"},{"law_cat_cd":"MISDEMEANOR","ofns_desc":"PROSTITUTION & RELATED OFFENSES","n":"2"},{"law_cat_cd":"FELONY","ofns_desc":"GRAND LARCENY OF MOTOR VEHICLE","n":"1"},{"law_cat_cd":"MISDEMEANOR","ofns_desc":"PETIT LARCENY OF MOTOR VEHICLE","n":"1"},{"law_cat_cd":"FELONY","ofns_desc":"OTHER STATE LAWS","n":"1"},{"law_cat_cd":"FELONY","ofns_desc":"BURGLARY","n":"1"}]},"fire":{"rows":[{"g":"Medical Emergencies","n":"1072"},{"g":"NonMedical Emergencies","n":"594"},{"g":"NonStructural Fires","n":"76"},{"g":"Structural Fires","n":"61"},{"g":"NonMedical MFAs","n":"52"},{"g":"Medical MFAs","n":"7"}]},"sales":{"rows":[{"address":"115-15 BABBAGE STREET","sale_price":"994000","sale_date":"2026-10-28T00:00:00.000","building_class_category":"01 ONE FAMILY DWELLINGS","block":"9215"},{"address":"86-07 105TH STREET","sale_price":"1350000","sale_date":"2026-10-22T00:00:00.000","building_class_category":"01 ONE FAMILY DWELLINGS","block":"9201"},{"address":"85-51 106TH STREET","sale_price":"775000","sale_date":"2026-10-14T00:00:00.000","building_class_category":"02 TWO FAMILY DWELLINGS","block":"9196"},{"address":"89-10 121 STREET","sale_price":"720000","sale_date":"2026-10-13T00:00:00.000","building_class_category":"02 TWO FAMILY DWELLINGS","block":"9347"},{"address":"89-14 129 STREET","sale_price":"800000","sale_date":"2026-10-13T00:00:00.000","building_class_category":"02 TWO FAMILY DWELLINGS","block":"9354"},{"address":"85-70 102ND STREET","sale_price":"995000","sale_date":"2026-09-29T00:00:00.000","building_class_category":"02 TWO FAMILY DWELLINGS","block":"9179"},{"address":"102-44 85 AVE","sale_price":"750000","sale_date":"2026-09-25T00:00:00.000","building_class_category":"01 ONE FAMILY DWELLINGS","block":"9183"}]}}}; // dated capture of the example lot, owner name withheld
+const EXAMPLE = {label:'87-34 108 STREET, Richmond Hill, NY', bbl:'4092970001', bin:'4194583'};
+
+const S = {mode:'quick', token:0, prop:null, data:{}, checks:{}, neighLoaded:false, isExample:false};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt$ = n => n ? '$' + Math.round(+n).toLocaleString() : '—';
+const fmtD = d => { if(!d) return '—'; if(/^\d{8}$/.test(d)) d = d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6); const x = new Date(d.slice(0,10)+'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}); };
+const yearAgo = () => { const d = new Date(); d.setFullYear(d.getFullYear()-1); return d.toISOString().slice(0,10)+'T00:00:00'; };
+
+async function soda(ds, params, ms=20000){
+  const url = SODA + ds + '.json?' + new URLSearchParams(params);
+  for (let attempt=0; attempt<2; attempt++){
+    const ac = new AbortController(); const t = setTimeout(()=>ac.abort(), ms);
+    try{
+      const r = await fetch(url, {signal:ac.signal});
+      clearTimeout(t);
+      if (r.status >= 500 && attempt === 0) continue;
+      if (!r.ok) throw new Error('City data service answered ' + r.status);
+      return await r.json();
+    }catch(e){ clearTimeout(t); if (attempt === 1 || e.name === 'AbortError') throw new Error(e.name==='AbortError' ? 'City data service timed out' : e.name==='TypeError' ? 'Couldn’t reach the city data service' : e.message); }
+  }
+}
+
+/* ---------- checklist ---------- */
+const ITEMS = [
+  {id:'overview', label:'Building facts & owner type', modes:['quick','full']},
+  {id:'deeds', label:'Deeds, mortgages & liens', modes:['quick','full']},
+  {id:'hpd', label:'Housing (HPD) violations', modes:['full']},
+  {id:'dob', label:'Building (DOB) violations', modes:['full']},
+  {id:'crime', label:'Crime within ~250 m', modes:['full']},
+  {id:'fire', label:'Fire & emergency calls (ZIP)', modes:['full']},
+  {id:'sales', label:'Recent sales nearby', modes:['full']},
+];
+function setCheck(id, state, note){ S.checks[id] = {state, note}; drawChecklist(); }
+function drawChecklist(){
+  const items = ITEMS.filter(i => i.modes.includes(S.mode));
+  const sym = {ok:'✓', flag:'!', ask:'?', load:'…', none:'○', err:'×'};
+  $('checklist').innerHTML = items.map(i => { const c = S.checks[i.id] || {state:'none'};
+    const cls = c.state==='err' ? 'flag' : c.state;
+    return `<li><span class="ic ${cls}">${sym[c.state]}</span><span>${esc(i.label)}${c.note ? ` <span class="hint">— ${esc(c.note)}</span>` : ''}</span></li>`; }).join('');
+  const done = items.filter(i => ['ok','flag','ask','err'].includes((S.checks[i.id]||{}).state)).length;
+  $('progBar').style.width = (100*done/items.length) + '%';
+  $('progText').textContent = `${done} of ${items.length} checked`;
+  drawNext();
+}
+function drawNext(){
+  const items = ITEMS.filter(i => i.modes.includes(S.mode));
+  const flagged = items.filter(i => ['flag','ask'].includes((S.checks[i.id]||{}).state));
+  const pending = items.filter(i => !S.checks[i.id] || ['none','load'].includes(S.checks[i.id].state));
+  let h = '<h3>What’s next</h3><ol>';
+  flagged.forEach(i => h += `<li>Ask your attorney about: <b>${esc(i.label)}</b> — ${esc(S.checks[i.id].note)}</li>`);
+  if (pending.some(i => ['crime','fire','sales'].includes(i.id))) h += '<li>Tap <b>Load neighborhood</b> to finish the street-level checks.</li>';
+  if (S.mode==='quick') h += '<li>Switch to <b>Full report</b> for violations and the neighborhood.</li>';
+  h += '<li>Order a title search — public records here are a head start, not a substitute.</li></ol>';
+  $('nextSteps').innerHTML = h;
+}
+
+/* ---------- search ---------- */
+let sugTimer, sugList = [], sugIdx = -1;
+$('q').addEventListener('input', e => { clearTimeout(sugTimer); const v = e.target.value.trim(); if (v.length < 4) return hideSugg(); sugTimer = setTimeout(() => suggest(v), 250); });
+$('q').addEventListener('keydown', e => {
+  if ($('sugg').classList.contains('hide')) return;
+  if (e.key==='ArrowDown'){ sugIdx = Math.min(sugIdx+1, sugList.length-1); drawSugg(); e.preventDefault(); }
+  else if (e.key==='ArrowUp'){ sugIdx = Math.max(sugIdx-1, 0); drawSugg(); e.preventDefault(); }
+  else if (e.key==='Enter'){ pick(sugList[Math.max(sugIdx,0)]); e.preventDefault(); }
+  else if (e.key==='Escape') hideSugg();
+});
+document.addEventListener('click', e => { if (!e.target.closest('.search')) hideSugg(); });
+async function suggest(v){
+  try{
+    const r = await fetch(GEO + encodeURIComponent(v)); const j = await r.json();
+    sugList = (j.features||[]).map(f => ({label:f.properties.label, bbl:f.properties.addendum?.pad?.bbl, bin:f.properties.addendum?.pad?.bin})).filter(x => x.bbl).slice(0,6);
+    sugIdx = -1; drawSugg();
+  }catch(e){ $('sugg').innerHTML = '<button disabled>Address lookup is unavailable right now — try again, or tap “Try an example”.</button>'; $('sugg').classList.remove('hide'); }
+}
+function drawSugg(){
+  if (!sugList.length){ $('sugg').innerHTML = '<button disabled>No NYC tax lot found — check the house number and street.</button>'; }
+  else $('sugg').innerHTML = sugList.map((s,i) => `<button class="${i===sugIdx?'act':''}" data-i="${i}">${esc(s.label)}</button>`).join('');
+  $('sugg').classList.remove('hide');
+  $('sugg').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => pick(sugList[+b.dataset.i]));
+}
+function hideSugg(){ $('sugg').classList.add('hide'); }
+function pick(s){ if (!s) return; hideSugg(); $('q').value = s.label; run(s, false); }
+
+/* ---------- run ---------- */
+function bblParts(bbl){ return {boro:bbl[0], block:String(+bbl.slice(1,6)), lot:String(+bbl.slice(6))}; }
+
+function run(p, example){
+  const token = ++S.token;
+  S.prop = {...p, ...bblParts(p.bbl)}; S.data = {}; S.checks = {}; S.neighLoaded = false; S.isExample = !!example;
+  if (example && SNAPSHOT) Object.assign(S.prop, SNAPSHOT.prop); // lets the neighborhood load even if PLUTO is slow
+  $('banner').classList.add('hide');
+  if (example){ $('banner').textContent = 'Example property — showing live city data for a sample Queens house.'; $('banner').classList.remove('hide'); }
+  $('report').classList.remove('hide');
+  $('pAddr').textContent = p.label.replace(/, NY, USA$/,'').replace(/, NY$/,'');
+  $('pSub').textContent = `Tax lot (BBL) ${p.bbl} · Block ${S.prop.block}, Lot ${S.prop.lot}`;
+  $('pChips').innerHTML = '';
+  ['crime','fire','sales'].forEach(id => $('s-'+id).classList.add('hide'));
+  $('neighGate').classList.remove('hide');
+  applyMode();
+  loadSection('overview', token, loadOverview);
+  loadSection('deeds', token, loadDeeds);
+  loadSection('hpd', token, loadHPD);
+  if (p.bin) loadSection('dob', token, loadDOB); else { S.data.dob = {missing:true}; renderDOB(); }
+}
+
+async function loadSection(id, token, fn){
+  setCheck(id, 'load');
+  $('s-'+id).innerHTML = `<h3>${esc(ITEMS.find(i=>i.id===id).label)} <span class="status">loading…</span></h3><p class="muted">Asking the city…</p>`;
+  try{ const d = await fn(); if (token !== S.token) return; S.data[id] = d; }
+  catch(e){
+    if (token !== S.token) return;
+    if (S.isExample && SNAPSHOT && SNAPSHOT.data[id]) {
+      S.data[id] = SNAPSHOT.data[id];
+      $('banner').textContent = `Example property — the city service was slow, so some sections show our saved copy from ${fmtD(SNAPSHOT.captured)}.`;
+    } else S.data[id] = {error:e.message};
+  }
+  if (token !== S.token) return;
+  RENDER[id]();
+}
+
+/* ---------- overview (PLUTO) ---------- */
+async function loadOverview(){
+  const rows = await soda('64uk-42ks', {bbl:S.prop.bbl});
+  return {row: rows[0] || null};
+}
+const CLASS = {A:'One-family home',B:'Two-family home',C:'Walk-up apartment building',D:'Elevator apartment building',R:'Condo / co-op unit',S:'Mixed residential + store',K:'Store building',O:'Office building',V:'Vacant land',G:'Garage',M:'Religious / community',W:'School / education',E:'Warehouse',F:'Factory'};
+function ownerType(n){ if(!n) return 'Unknown'; if (/\b(LLC|L\.L\.C|INC|CORP|CORPORATION|CO\b|LP\b|LTD|ASSOC|PARTNERS|HOLDING|REALTY|PROPERTIES|GROUP|BANK|MANAGEMENT|DEVELOPMENT)/i.test(n)) return 'Company'; if (/TRUST|ESTATE OF|TRUSTEE/i.test(n)) return 'Trust / estate'; if (/CITY OF NEW YORK|NYC |HOUSING AUTH|STATE OF/i.test(n)) return 'Government'; return 'Individual(s)'; }
+function renderOverview(){
+  const el = $('s-overview'), d = S.data.overview;
+  if (d.error) { el.innerHTML = `<h3>Building facts & owner type <span class="status">unavailable</span></h3><p class="err">${esc(d.error)}. Try again in a minute.</p>`; return setCheck('overview','err','city service didn’t answer'); }
+  const r = d.row;
+  if (!r) { el.innerHTML = `<h3>Building facts & owner type <span class="status">none found</span></h3><p class="muted">The city’s lot database (PLUTO) has no record for this tax lot. Condo units often roll up to a parent lot.</p>`; return setCheck('overview','ask','no lot record found'); }
+  S.prop.lat = +r.latitude; S.prop.lon = +r.longitude; S.prop.zip = r.zipcode;
+  const cls = CLASS[(r.bldgclass||'')[0]] || r.bldgclass;
+  const ot = ownerType(r.ownername);
+  const showName = $('details').checked;
+  $('pChips').innerHTML = [cls, r.yearbuilt && +r.yearbuilt ? 'Built '+r.yearbuilt : null, r.zonedist1 ? 'Zoning '+r.zonedist1 : null, r.policeprct ? 'Precinct '+r.policeprct : null].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join('');
+  el.innerHTML = `<h3>Building facts & owner type <span class="status ok">checked</span></h3>
+  <p class="cov">From PLUTO (NYC Planning’s tax-lot database), version ${esc(r.version||'')}.</p>
+  <div class="kv">
+    <div><b>Owner</b>${showName ? esc(r.ownername) : esc(ot)}${showName?'':' <span class="hint">(tap “Show names”)</span>'}</div>
+    <div><b>Building type</b>${esc(cls)} <span class="hint">(${esc(r.bldgclass)})</span></div>
+    <div><b>Year built</b>${+r.yearbuilt ? esc(r.yearbuilt) : '—'}</div>
+    <div><b>Floors / units</b>${esc(+r.numfloors || '—')} floors · ${esc(r.unitsres||0)} home(s)</div>
+    <div><b>Lot size</b>${(+r.lotarea).toLocaleString()} sq ft</div>
+    <div><b>Building size</b>${(+r.bldgarea).toLocaleString()} sq ft</div>
+    <div><b>Assessed value (tax)</b>${fmt$(r.assesstot)}</div>
+    <div><b>Zoning</b>${esc(r.zonedist1||'—')}</div>
+  </div>`;
+  setCheck('overview','ok', ot.toLowerCase() + ' owner');
+}
+
+/* ---------- deeds (ACRIS) ---------- */
+const DOC = {DEED:['Deed (sale / transfer)','deed'],DEEDO:['Deed','deed'],'DEED, RC':['Deed','deed'],CORRD:['Correction deed','deed'],MTGE:['Mortgage','mtge'],AGMT:['Mortgage agreement','mtge'],SMTG:['Subordinate mortgage','mtge'],ASST:['Mortgage assigned to new lender','mtge'],SAT:['Mortgage paid off (satisfaction)','sat'],PSAT:['Partial satisfaction','sat'],'AL&R':['Assignment of leases & rents','mtge'],
+  LIS:['Lis pendens — pending lawsuit','lien'],JUDG:['Judgment','lien'],FL:['Federal tax lien','lien'],FTL:['Federal tax lien','lien'],MECH:['Mechanic’s lien','lien'],'NYC TAX LIEN':['NYC tax lien','lien'],RPTT:['Transfer tax form','other'],'RPTT&RET':['Transfer tax form','other'],UCC1:['UCC financing statement','other'],UCC3:['UCC amendment','other'],CTOR:['Court order','lien'],REL:['Release','sat'],RTXL:['Release of tax lien','sat'],DECL:['Declaration','other'],ESMT:['Easement','other'],POA:['Power of attorney','other']};
+async function loadDeeds(){
+  const p = S.prop;
+  const legals = await soda('8h5j-fqxa', {borough:p.boro, block:p.block, lot:p.lot, $select:'document_id', $limit:300}, 25000);
+  const ids = [...new Set(legals.map(x=>x.document_id))].slice(0,80);
+  if (!ids.length) return {docs:[]};
+  const docs = await soda('bnx9-e6tj', {$where:`document_id in(${ids.map(i=>`'${i}'`).join(',')})`, $select:'document_id,doc_type,document_date,recorded_datetime,document_amt', $limit:200, $order:'recorded_datetime DESC'}, 25000);
+  return {docs};
+}
+function renderDeeds(){
+  const el = $('s-deeds'), d = S.data.deeds;
+  const head = (st, cls) => `<h3>Deeds, mortgages & liens <span class="status ${cls}">${st}</span></h3><p class="cov">From ACRIS (NYC Dept. of Finance recorded documents). Shows what was recorded against this lot, newest first. Open Data copies can lag the live ACRIS site.</p>`;
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}. The deed records service is slow — try again.</p>`; return setCheck('deeds','err','records service didn’t answer'); }
+  if (!d.docs.length){ el.innerHTML = head('none found','ask') + '<p class="muted">No recorded documents came back for this lot. That usually means the records sit under a different lot number (condos, merged lots) — not that the house has no history.</p>'; return setCheck('deeds','ask','no records came back'); }
+  const docs = d.docs.map(x => ({...x, info: DOC[x.doc_type] || [x.doc_type, 'other']}));
+  const liens = docs.filter(x=>x.info[1]==='lien');
+  const lastDeed = docs.find(x=>x.info[1]==='deed');
+  const lastM = docs.find(x=>x.info[1]==='mtge'), lastSat = docs.find(x=>x.info[1]==='sat');
+  const show = $('details').checked;
+  const newest = docs[0].recorded_datetime;
+  const mText = !lastM ? 'none recorded' : `last one recorded ${fmtD(lastM.recorded_datetime)}` + (lastSat ? `; last payoff recorded ${fmtD(lastSat.recorded_datetime)}` : '; no payoff recorded') + ' — a title search confirms what is still open';
+  let h = head(liens.length ? 'flagged' : 'checked', liens.length ? 'flag' : 'ok');
+  h += `<div class="stats"><div><span class="big">${docs.length}</span><small>documents</small></div><div><span class="big">${lastDeed ? new Date(lastDeed.recorded_datetime).getFullYear() : '—'}</span><small>last deed</small></div><div><span class="big" style="color:${liens.length?'var(--bad)':'var(--ok)'}">${liens.length}</span><small>liens / lawsuits</small></div></div>`;
+  h += `<p class="muted" style="margin:0 0 8px">Mortgages: <b>${mText}</b>${lastDeed && show ? ` · Last sale ${fmt$(lastDeed.document_amt)}` : ''}. Newest record: ${fmtD(newest)}.</p>`;
+  h += '<ul class="list tl">' + docs.filter(x=>x.info[1]!=='other').slice(0,12).map(x => `<li class="${x.info[1]}">${esc(x.info[0])}<small>${fmtD(x.recorded_datetime)}${show && +x.document_amt ? ' · ' + fmt$(x.document_amt) : ''}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  setCheck('deeds', liens.length ? 'flag' : 'ok', liens.length ? `${liens.length} lien/lawsuit record(s)` : 'no liens recorded');
+}
+
+/* ---------- HPD ---------- */
+async function loadHPD(){
+  const p = S.prop;
+  const rows = await soda('wvxf-dwi5', {boroid:p.boro, block:p.block, lot:p.lot, $select:'violationid,class,inspectiondate,novdescription,violationstatus,currentstatus', $order:'inspectiondate DESC', $limit:300});
+  return {rows};
+}
+function renderHPD(){
+  const el = $('s-hpd'), d = S.data.hpd;
+  const small = S.data.overview?.row && +S.data.overview.row.unitsres <= 2;
+  const head = (st,cls) => `<h3>Housing (HPD) violations <span class="status ${cls}">${st}</span></h3><p class="cov">HPD inspects rental housing — mainly buildings with 3+ apartments. ${small ? '<b>This lot has 1–2 homes, so “none found” is expected and does not mean the house is problem-free.</b>' : 'Class C = immediately hazardous, B = hazardous, A = non-hazardous.'}</p>`;
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}.</p>`; return setCheck('hpd','err','service didn’t answer'); }
+  const open = d.rows.filter(r => r.violationstatus === 'Open');
+  if (!d.rows.length){ el.innerHTML = head(small ? 'not covered' : 'none found', small ? '' : 'ok') + '<p class="muted">No HPD violations on record for this lot.</p>'; return setCheck('hpd', small ? 'ask' : 'ok', small ? 'HPD rarely covers 1–2 family homes' : 'none on record'); }
+  const byC = c => open.filter(r=>r.class===c).length;
+  let h = head(open.length ? `${open.length} open` : 'all closed', open.length ? 'flag' : 'ok');
+  h += `<div class="stats"><div><span class="big" style="color:var(--bad)">${byC('C')}</span><small>open class C</small></div><div><span class="big">${byC('B')}</span><small>open class B</small></div><div><span class="big">${d.rows.length}</span><small>all-time</small></div></div>`;
+  h += '<ul class="list">' + (open.length ? open : d.rows).slice(0,6).map(r => `<li>Class ${esc(r.class)} · ${esc((r.novdescription||'').replace(/^§.*?CODE\s*/,'').slice(0,140))}<small>${fmtD(r.inspectiondate)} · ${esc(r.violationstatus)}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  setCheck('hpd', open.length ? 'flag' : 'ok', open.length ? `${open.length} open (${byC('C')} class C)` : 'all closed');
+}
+
+/* ---------- DOB ---------- */
+async function loadDOB(){
+  const rows = await soda('3h2n-5cm9', {bin:S.prop.bin, $select:'issue_date,violation_type,description,violation_category', $order:'issue_date DESC', $limit:200});
+  return {rows};
+}
+function renderDOB(){
+  const el = $('s-dob'), d = S.data.dob;
+  const head = (st,cls) => `<h3>Building (DOB) violations <span class="status ${cls}">${st}</span></h3><p class="cov">Dept. of Buildings violations matched by building ID (BIN). Covers every building type. Separate ECB/OATH penalties may also exist — ask your attorney to pull them.</p>`;
+  if (d.missing){ el.innerHTML = head('no building ID','ask') + '<p class="muted">The address lookup returned no building ID, so DOB records can’t be matched safely.</p>'; return setCheck('dob','ask','no building ID to match'); }
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}.</p>`; return setCheck('dob','err','service didn’t answer'); }
+  const active = d.rows.filter(r => /ACTIVE/i.test(r.violation_category||''));
+  if (!d.rows.length){ el.innerHTML = head('none found','ok') + '<p class="muted">No DOB violations on record for this building.</p>'; return setCheck('dob','ok','none on record'); }
+  let h = head(active.length ? `${active.length} active` : 'all resolved', active.length ? 'flag' : 'ok');
+  h += '<ul class="list">' + (active.length ? active : d.rows).slice(0,6).map(r => `<li>${esc((r.violation_type||'').replace(/^\S+-/,'').replace(/\s{2,}.*/,''))}${r.description ? ' — ' + esc(r.description.slice(0,120)) : ''}<small>${fmtD(r.issue_date)} · ${esc((r.violation_category||'').replace(/^V\*?-?/,''))}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  setCheck('dob', active.length ? 'flag' : 'ok', active.length ? `${active.length} active` : `${d.rows.length} on record, all resolved`);
+}
+
+/* ---------- neighborhood ---------- */
+$('loadNeigh').onclick = () => {
+  if (!S.prop || !S.prop.lat){ $('loadNeigh').textContent = 'Waiting for building facts…'; return; }
+  S.neighLoaded = true; $('neighGate').classList.add('hide');
+  const token = S.token;
+  ['crime','fire','sales'].forEach(id => $('s-'+id).classList.remove('hide'));
+  loadSection('crime', token, loadCrime);
+  if (S.prop.zip) loadSection('fire', token, loadFire);
+  loadSection('sales', token, loadSales);
+};
+async function loadCrime(){
+  const p = S.prop;
+  const rows = await soda('5uac-w243', {$where:`within_circle(geocoded_column, ${p.lat}, ${p.lon}, 250) AND cmplnt_fr_dt > '${yearAgo()}'`, $select:'law_cat_cd, ofns_desc, count(*) as n', $group:'law_cat_cd, ofns_desc', $order:'n DESC', $limit:100}, 30000);
+  return {rows};
+}
+function renderCrime(){
+  const el = $('s-crime'), d = S.data.crime;
+  const head = (st,cls) => `<h3>Crime within ~250 m <span class="status ${cls}">${st}</span></h3><p class="cov">NYPD complaints reported in the past 12 months within about 2–3 blocks. Complaints are reports, not convictions; compare with nearby blocks before judging.</p>`;
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}.</p>`; return setCheck('crime','err','service didn’t answer'); }
+  const tot = c => d.rows.filter(r=>!c||r.law_cat_cd===c).reduce((a,r)=>a+ +r.n,0);
+  let h = head(`${tot()} reports`, tot('FELONY') > 20 ? 'ask' : 'ok');
+  h += `<div class="stats"><div><span class="big">${tot('FELONY')}</span><small>felonies</small></div><div><span class="big">${tot('MISDEMEANOR')}</span><small>misdemeanors</small></div><div><span class="big">${tot('VIOLATION')}</span><small>violations</small></div></div>`;
+  h += '<ul class="list">' + d.rows.slice(0,6).map(r => `<li>${esc(r.ofns_desc)}<small>${r.n} report(s) · ${esc((r.law_cat_cd||'').toLowerCase())}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  setCheck('crime', tot('FELONY') > 20 ? 'ask' : 'ok', `${tot()} reports in 12 months`);
+}
+async function loadFire(){
+  const rows = await soda('8m42-w767', {$where:`zipcode='${S.prop.zip}' AND incident_datetime > '${yearAgo()}'`, $select:'incident_classification_group as g, count(*) as n', $group:'incident_classification_group', $order:'n DESC'}, 30000);
+  return {rows};
+}
+function renderFire(){
+  const el = $('s-fire'), d = S.data.fire;
+  const head = (st,cls) => `<h3>Fire & emergency calls (ZIP ${esc(S.prop.zip||'')}) <span class="status ${cls}">${st}</span></h3><p class="cov">FDNY dispatches in the past 12 months for the whole ZIP code — the city’s public file has no exact locations, so this is area context, not this house.</p>`;
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}.</p>`; return setCheck('fire','err','service didn’t answer'); }
+  const fires = d.rows.filter(r=>/fire/i.test(r.g||'')).reduce((a,r)=>a+ +r.n,0);
+  const all = d.rows.reduce((a,r)=>a+ +r.n,0);
+  let h = head(`${fires} fires`, 'ok');
+  h += '<ul class="list">' + d.rows.slice(0,6).map(r => `<li>${esc(r.g)}<small>${(+r.n).toLocaleString()} calls</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  setCheck('fire','ok', `${fires} fire calls, ${all.toLocaleString()} total in ZIP`);
+}
+async function loadSales(){
+  const p = S.prop;
+  const rows = await soda('usep-8jbt', {$where:`zip_code='${p.zip}' AND sale_price > 50000`, $select:'address,sale_price,sale_date,building_class_category,block', $order:'sale_date DESC', $limit:12}, 30000);
+  return {rows};
+}
+function renderSales(){
+  const el = $('s-sales'), d = S.data.sales;
+  const head = (st,cls) => `<h3>Recent sales nearby <span class="status ${cls}">${st}</span></h3><p class="cov">NYC Dept. of Finance rolling sales (last ~12 months) in ZIP ${esc(S.prop.zip||'')}. $0 / family transfers removed. Same-block sales are marked.</p>`;
+  if (d.error){ el.innerHTML = head('unavailable','') + `<p class="err">${esc(d.error)}.</p>`; return setCheck('sales','err','service didn’t answer'); }
+  if (!d.rows.length){ el.innerHTML = head('none found','') + '<p class="muted">No arm’s-length sales recorded in this ZIP recently.</p>'; return setCheck('sales','ask','no recent sales'); }
+  let h = head(`${d.rows.length} sales`,'ok');
+  h += '<ul class="list">' + d.rows.map(r => `<li><b>${fmt$(r.sale_price)}</b> — ${esc(r.address)}${String(+r.block)===S.prop.block ? ' <span class="chip">same block</span>' : ''}<small>${fmtD(r.sale_date)} · ${esc((r.building_class_category||'').replace(/^\d+\s*/,'').toLowerCase())}</small></li>`).join('') + '</ul>';
+  el.innerHTML = h;
+  const med = d.rows.map(r=>+r.sale_price).sort((a,b)=>a-b)[Math.floor(d.rows.length/2)];
+  setCheck('sales','ok', `median ${fmt$(med)}`);
+}
+
+const RENDER = {overview:renderOverview, deeds:renderDeeds, hpd:renderHPD, dob:renderDOB, crime:renderCrime, fire:renderFire, sales:renderSales};
+
+/* ---------- modes & toggles ---------- */
+function applyMode(){
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  $('modeDesc').textContent = S.mode === 'quick'
+    ? 'Quick check: the house and its paper trail — owner type, building facts, deeds, mortgages and liens.'
+    : 'Full report: everything in Quick check, plus violations and a neighborhood panel (crime, fire, nearby sales).';
+  $('fullOnly').classList.toggle('hide', S.mode !== 'full');
+  drawChecklist();
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; history.replaceState(null,'','#'+S.mode); applyMode(); });
+$('details').onchange = () => { ['overview','deeds'].forEach(id => S.data[id] && RENDER[id]()); };
+$('example').onclick = () => { $('q').value = EXAMPLE.label; run(EXAMPLE, true); };
+if (location.hash === '#full') { S.mode = 'full'; }
+applyMode();
+</script>
+</body>
+</html>
